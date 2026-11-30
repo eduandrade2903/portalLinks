@@ -172,6 +172,13 @@ const links = [
         iconeSvg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>`
     },
     {
+        titulo: "CRM-SP",
+        url: "https://crmvirtual.cfm.org.br/SP",
+        cor: "#0f766e",
+        sigla: "CRM-SP",
+        iconeSvg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>`
+    },
+    {
         titulo: "EBS Boletim",
         url: "http://www.ebs.com.br/treinamento/cursos/ferias/co/ferias_normais_exemplo2.html",
         cor: "#16a34a",
