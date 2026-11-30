@@ -173,7 +173,7 @@ const links = [
     },
     {
         titulo: "EBS Boletim",
-        url: "http://www.ebs.com.br/boletim/treinamentos/news_fevereiro_2011.html",
+        url: "http://www.ebs.com.br/treinamento/cursos/ferias/co/ferias_normais_exemplo2.html",
         cor: "#16a34a",
         sigla: "EBS",
         iconeSvg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`
