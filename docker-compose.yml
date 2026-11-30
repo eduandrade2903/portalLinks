@@ -1,0 +1,7 @@
+services:
+  portal-links:
+    build: .
+    container_name: portal-links
+    ports:
+      - "8084:80"
+    restart: unless-stopped

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Acessos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="bg-parallax" id="bg-parallax"></div>
+
+    <div class="page-wrapper">
+        <main class="container">
+            <div class="top-bar">
+                <div class="weather-widget" id="weather-widget" aria-live="polite">
+                    <div class="weather-loading">Carregando clima...</div>
+                </div>
+
+                <div class="clock-widget" id="clock-widget" aria-live="off">
+                    <span class="clock-time" id="clock-time">--:--:--</span>
+                    <span class="clock-date" id="clock-date">Carregando data...</span>
+                </div>
+            </div>
+
+            <section id="internal-grid" class="internal-grid"></section>
+            <section id="shortcuts-grid" class="shortcuts-grid"></section>
+        </main>
+
+        <footer class="site-footer">
+            <p>A rotina aí já é puxada o suficiente — nossa missão aqui é deixar seu dia mais leve e ágil. Sentiu falta
+                de algum link? Manda sua sugestão pra gente aqui do TI.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
