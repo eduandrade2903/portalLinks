@@ -198,7 +198,17 @@ const links = [
         cor: "#0369a1",
         sigla: "PR",
         iconeSvg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`
-    }
+    },
+    {
+        interno: true,
+        acaoModal: true, // Abre o formulário em vez de redirecionar
+        titulo: "Abrir Chamado TI",
+        descricao: "Suporte técnico direto via WhatsApp da TI",
+        url: "#chamado-ti",
+        cor: "#16a34a",
+        corBg: "#dcfce7",
+        iconeSvg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`
+    },
 ];
 
 const internalGrid = document.getElementById("internal-grid");
@@ -356,6 +366,14 @@ function renderizarPortal(lista) {
 
     lista.forEach(item => {
         const el = document.createElement("a");
+
+        if (item.acaoModal) {
+            el.addEventListener("click", (e) => {
+                e.preventDefault();
+                abrirModalChamado();
+            });
+        }
+
         el.href = item.url;
         el.target = "_blank";
         el.rel = "noopener noreferrer";
@@ -422,6 +440,153 @@ window.addEventListener("scroll", () => {
     const offset = window.scrollY * 0.25;
     bgParallax.style.transform = `translateY(-${offset}px)`;
 }, { passive: true });
+
+// --- CONFIGURAÇÃO DO WAHA (CHAMADOS TI) ---
+const WAHA_CONFIG = {
+    sessao: "default", // Sessão conectada ao celular oficial da TI
+    // Adicione todos os números pessoais da equipe de suporte no formato 55 + DDD + número + @c.us
+    destinatariosSuporte: [
+        //"5541988796712@c.us",
+        "554184843996@c.us",
+        "554184303124@c.us"
+    ]
+};
+
+const modalChamado = document.getElementById("modal-chamado");
+const formChamado = document.getElementById("form-chamado");
+const feedbackChamado = document.getElementById("chamado-feedback");
+const btnEnviarChamado = document.getElementById("btn-enviar-chamado");
+const inputAnexo = document.getElementById("chamado-anexo");
+const previewWrapper = document.getElementById("preview-wrapper");
+const previewImg = document.getElementById("preview-img");
+const btnRemoverAnexo = document.getElementById("btn-remover-anexo");
+
+function abrirModalChamado() {
+    feedbackChamado.classList.add("oculto");
+    modalChamado.classList.remove("oculto");
+    document.getElementById("chamado-nome").focus();
+}
+
+function fecharModalChamado() {
+    modalChamado.classList.add("oculto");
+}
+
+function limparAnexo() {
+    inputAnexo.value = "";
+    previewImg.src = "";
+    previewWrapper.classList.add("oculto");
+}
+
+// Pré-visualização da foto/print selecionado
+inputAnexo.addEventListener("change", () => {
+    const arquivo = inputAnexo.files[0];
+    if (!arquivo) {
+        limparAnexo();
+        return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewWrapper.classList.remove("oculto");
+    };
+    leitor.readAsDataURL(arquivo);
+});
+
+btnRemoverAnexo.addEventListener("click", limparAnexo);
+document.getElementById("btn-fechar-modal").addEventListener("click", fecharModalChamado);
+document.getElementById("btn-cancelar-modal").addEventListener("click", fecharModalChamado);
+modalChamado.addEventListener("click", (e) => {
+    if (e.target === modalChamado) fecharModalChamado();
+});
+
+// Converte o arquivo de imagem para Base64 puro (sem o prefixo data:image/...;base64,)
+function lerArquivoComoBase64(arquivo) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const resultado = reader.result;
+            const base64Puro = resultado.split(",")[1];
+            resolve({
+                mimetype: arquivo.type || "image/png",
+                filename: arquivo.name || "anexo.png",
+                data: base64Puro
+            });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(arquivo);
+    });
+}
+
+formChamado.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nome = document.getElementById("chamado-nome").value.trim();
+    const setor = document.getElementById("chamado-setor").value.trim();
+    const descricao = document.getElementById("chamado-descricao").value.trim();
+    const arquivoImagem = inputAnexo.files[0];
+
+    const dataHora = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
+    const mensagemFormatada = [
+        `🛠️ *NOVO CHAMADO - PORTAL TI*`,
+        ``,
+        `👤 *Solicitante:* ${nome}`,
+        `🏢 *Setor/Ramal:* ${setor}`,
+        `🕒 *Data/Hora:* ${dataHora}`,
+        ``,
+        `📝 *Descrição:*`,
+        `${descricao}`
+    ].join("\n");
+
+    btnEnviarChamado.disabled = true;
+    btnEnviarChamado.textContent = "Enviando...";
+    feedbackChamado.classList.add("oculto");
+
+    try {
+        let dadosImagem = null;
+        if (arquivoImagem) {
+            dadosImagem = await lerArquivoComoBase64(arquivoImagem);
+        }
+
+        // Dispara para todos os números pessoais da equipe de suporte
+        const envios = WAHA_CONFIG.destinatariosSuporte.map(async (chatId) => {
+            const rota = dadosImagem ? "/api/chamado-imagem" : "/api/chamado-texto";
+            const payload = dadosImagem
+                ? { chatId, file: dadosImagem, caption: mensagemFormatada, session: WAHA_CONFIG.sessao }
+                : { chatId, text: mensagemFormatada, session: WAHA_CONFIG.sessao };
+
+            const res = await fetch(rota, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const erroDetalhe = await res.text();
+                throw new Error(`HTTP ${res.status}: ${erroDetalhe}`);
+            }
+        });
+
+        await Promise.all(envios);
+
+
+        feedbackChamado.textContent = "Chamado enviado! A equipe de TI já recebeu no WhatsApp.";
+        feedbackChamado.className = "feedback-msg sucesso";
+        formChamado.reset();
+        limparAnexo();
+
+        setTimeout(() => {
+            fecharModalChamado();
+        }, 2200);
+    } catch (erro) {
+        feedbackChamado.textContent = `Falha no envio (${erro.message})`;
+        feedbackChamado.className = "feedback-msg erro";
+    } finally {
+        btnEnviarChamado.disabled = false;
+        btnEnviarChamado.textContent = "Enviar Chamado";
+    }
+});
 
 // Inicializa
 atualizarRelogio();

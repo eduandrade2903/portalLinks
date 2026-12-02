@@ -4,4 +4,23 @@ services:
     container_name: portal-links
     ports:
       - "8084:80"
+    depends_on:
+      - waha
     restart: unless-stopped
+
+  waha:
+      image: devlikeapro/waha:latest
+      container_name: waha-ti
+      ports:
+        - "3003:3000"
+      environment:
+        - WAHA_API_KEY=${WAHA_API_KEY}
+        - WAHA_DASHBOARD_USERNAME=${WAHA_DASHBOARD_USERNAME}
+        - WAHA_DASHBOARD_PASSWORD=${WAHA_DASHBOARD_PASSWORD}
+        - WHATSAPP_DEFAULT_ENGINE=WEBJS
+      volumes:
+        - waha_sessions:/app/.sessions
+      restart: unless-stopped
+
+volumes:
+  waha_sessions:
