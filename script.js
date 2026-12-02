@@ -446,10 +446,9 @@ const WAHA_CONFIG = {
     sessao: "default", // Sessão conectada ao celular oficial da TI
     // Adicione todos os números pessoais da equipe de suporte no formato 55 + DDD + número + @c.us
     destinatariosSuporte: [
-        // "554188796712@c.us",
-        // "554184843996@c.us",
+        "554188796712@c.us",
+        "554184843996@c.us",
         "554184303124@c.us",
-        //"554189038812@c.us"
     ]
 };
 
