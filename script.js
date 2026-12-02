@@ -446,10 +446,10 @@ const WAHA_CONFIG = {
     sessao: "default", // Sessão conectada ao celular oficial da TI
     // Adicione todos os números pessoais da equipe de suporte no formato 55 + DDD + número + @c.us
     destinatariosSuporte: [
-        "554188796712@c.us",
-        "554184843996@c.us",
+        // "554188796712@c.us",
+        // "554184843996@c.us",
         "554184303124@c.us",
-        "554189038812@c.us"
+        //"554189038812@c.us"
     ]
 };
 
@@ -519,75 +519,97 @@ function lerArquivoComoBase64(arquivo) {
     });
 }
 
-formChamado.addEventListener("submit", async (e) => {
-    e.preventDefault();
+let enviandoChamado = false;
 
-    const nome = document.getElementById("chamado-nome").value.trim();
-    const setor = document.getElementById("chamado-setor").value.trim();
-    const descricao = document.getElementById("chamado-descricao").value.trim();
-    const arquivoImagem = inputAnexo.files[0];
+    formChamado.onsubmit = async (e) => {
+        e.preventDefault();
 
-    const dataHora = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        if (enviandoChamado) return;
+        enviandoChamado = true;
 
-    const mensagemFormatada = [
-        `🛠️ *NOVO CHAMADO - PORTAL TI*`,
-        ``,
-        `👤 *Solicitante:* ${nome}`,
-        `🏢 *Setor/Ramal:* ${setor}`,
-        `🕒 *Data/Hora:* ${dataHora}`,
-        ``,
-        `📝 *Descrição:*`,
-        `${descricao}`
-    ].join("\n");
+        const nome = document.getElementById("chamado-nome").value.trim();
+        const setor = document.getElementById("chamado-setor").value;
+        const ramal = document.getElementById("chamado-ramal").value.trim();
+        const descricao = document.getElementById("chamado-descricao").value.trim();
+        const arquivoImagem = inputAnexo.files[0];
 
-    btnEnviarChamado.disabled = true;
-    btnEnviarChamado.textContent = "Enviando...";
-    feedbackChamado.classList.add("oculto");
+        const dataHora = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-    try {
-        let dadosImagem = null;
-        if (arquivoImagem) {
-            dadosImagem = await lerArquivoComoBase64(arquivoImagem);
-        }
+        const mensagemFormatada = [
+            `🛠️ *NOVO CHAMADO - PORTAL TI*`,
+            ``,
+            `👤 *Solicitante:* ${nome}`,
+            `🏢 *Setor:* ${setor}`,
+            `📞 *Ramal:* ${ramal || "Não informado"}`,
+            `🕒 *Data/Hora:* ${dataHora}`,
+            ``,
+            `📝 *Descrição:*`,
+            `${descricao}`
+        ].join("\n");
 
-        // Dispara para todos os números pessoais da equipe de suporte
-        const envios = WAHA_CONFIG.destinatariosSuporte.map(async (chatId) => {
-            const rota = dadosImagem ? "/api/chamado-imagem" : "/api/chamado-texto";
-            const payload = dadosImagem
-                ? { chatId, file: dadosImagem, caption: mensagemFormatada, session: WAHA_CONFIG.sessao }
-                : { chatId, text: mensagemFormatada, session: WAHA_CONFIG.sessao };
+        btnEnviarChamado.disabled = true;
+        btnEnviarChamado.textContent = "Enviando...";
+        feedbackChamado.classList.add("oculto");
 
-            const res = await fetch(rota, {
+        try {
+            // 1. Grava no banco de dados (Adianti) com setor e ramal separados
+            const resBanco = await fetch("/api/salvar-chamado-bd", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({
+                    setor: setor,
+                    ramal: ramal,
+                    texto: `[${nome}] ${descricao}`
+                })
             });
 
-            if (!res.ok) {
-                const erroDetalhe = await res.text();
-                throw new Error(`HTTP ${res.status}: ${erroDetalhe}`);
+            if (!resBanco.ok) {
+                throw new Error(`Erro ao registrar no banco (${resBanco.status})`);
             }
-        });
 
-        await Promise.all(envios);
+            // 2. Prepara anexo (se houver) e notifica a equipe no WhatsApp
+            let dadosImagem = null;
+            if (arquivoImagem) {
+                dadosImagem = await lerArquivoComoBase64(arquivoImagem);
+            }
 
+            const envios = WAHA_CONFIG.destinatariosSuporte.map(async (chatId) => {
+                const rota = dadosImagem ? "/api/chamado-imagem" : "/api/chamado-texto";
+                const payload = dadosImagem
+                    ? { chatId, file: dadosImagem, caption: mensagemFormatada, session: WAHA_CONFIG.sessao }
+                    : { chatId, text: mensagemFormatada, session: WAHA_CONFIG.sessao };
 
-        feedbackChamado.textContent = "Chamado enviado! A equipe de TI já recebeu no WhatsApp.";
-        feedbackChamado.className = "feedback-msg sucesso";
-        formChamado.reset();
-        limparAnexo();
+                const res = await fetch(rota, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
 
-        setTimeout(() => {
-            fecharModalChamado();
-        }, 2200);
-    } catch (erro) {
-        feedbackChamado.textContent = `Falha no envio (${erro.message})`;
-        feedbackChamado.className = "feedback-msg erro";
-    } finally {
-        btnEnviarChamado.disabled = false;
-        btnEnviarChamado.textContent = "Enviar Chamado";
-    }
-});
+                if (!res.ok) {
+                    const erroDetalhe = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${erroDetalhe}`);
+                }
+            });
+
+            await Promise.all(envios);
+
+            feedbackChamado.textContent = "Chamado enviado! A equipe de TI já recebeu no WhatsApp.";
+            feedbackChamado.className = "feedback-msg sucesso";
+            formChamado.reset();
+            limparAnexo();
+
+            setTimeout(() => {
+                fecharModalChamado();
+            }, 2200);
+        } catch (erro) {
+            feedbackChamado.textContent = `Não foi possível registrar o chamado (${erro.message}).`;
+            feedbackChamado.className = "feedback-msg erro";
+        } finally {
+            enviandoChamado = false;
+            btnEnviarChamado.disabled = false;
+            btnEnviarChamado.textContent = "Enviar Chamado";
+        }
+    };
 
 // Inicializa
 atualizarRelogio();

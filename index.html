@@ -47,23 +47,39 @@
             </div>
 
             <form id="form-chamado" class="modal-form">
+                <div class="form-group">
+                    <label for="chamado-nome">Seu Nome *</label>
+                    <input type="text" id="chamado-nome" required placeholder="Ex: João Silva">
+                </div>
+            
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="chamado-nome">Seu Nome *</label>
-                        <input type="text" id="chamado-nome" required placeholder="Ex: João Silva">
+                        <label for="chamado-setor">Setor *</label>
+                        <select id="chamado-setor" required>
+                            <option value="" disabled selected>Selecione o setor...</option>
+                            <option value="Recepção">Recepção</option>
+                            <option value="Recrutamento">Recrutamento</option>
+                            <option value="Contratos">Contratos</option>
+                            <option value="RH">RH</option>
+                            <option value="Ponto">Ponto</option>
+                            <option value="Supervisão">Supervisão</option>
+                            <option value="Licitação">Licitação</option>
+                            <option value="Financeiro">Financeiro</option>
+                            <option value="Jurídico">Jurídico</option>
+                        </select>
                     </div>
                     <div class="form-group">
-                        <label for="chamado-setor">Setor / Ramal *</label>
-                        <input type="text" id="chamado-setor" required placeholder="Ex: Financeiro - R. 204">
+                        <label for="chamado-ramal">Ramal *</label>
+                        <input type="text" id="chamado-ramal" required placeholder="Ex: 5502">
                     </div>
                 </div>
-
+            
                 <div class="form-group">
                     <label for="chamado-descricao">O que está acontecendo? *</label>
                     <textarea id="chamado-descricao" rows="4" required
                         placeholder="Descreva brevemente o problema ou solicitação..."></textarea>
                 </div>
-
+            
                 <div class="form-group">
                     <label for="chamado-anexo">Anexar print ou foto (opcional)</label>
                     <input type="file" id="chamado-anexo" accept="image/*" class="file-input">
@@ -72,9 +88,9 @@
                         <button type="button" id="btn-remover-anexo" class="btn-remove-file">Remover imagem</button>
                     </div>
                 </div>
-
+            
                 <div id="chamado-feedback" class="feedback-msg oculto"></div>
-
+            
                 <div class="modal-actions">
                     <button type="button" id="btn-cancelar-modal" class="btn-sec">Cancelar</button>
                     <button type="submit" id="btn-enviar-chamado" class="btn-pri">Enviar Chamado</button>
